@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boat Stores">
+<meta name="theme-color" content="#0b2545">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Sailboat Inventory</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--text:#0b0f14;--muted:#46505c;--border:#b9c2ce;--accent:#0a4fa3;--on-accent:#fff;--header:#0b2545;--on-header:#fff;--hbtn:rgba(255,255,255,.16);--danger:#b3261e;--warn:#8a5000;--warn-bg:#ffedc7;--ok:#0f6e35;--ok-bg:#d8f3e2;--out:#6d1fa0;--out-bg:#efdff9;--chip:#dde3ec;--shadow:0 1px 2px rgba(0,0,0,.08)}
+[data-theme=dark]{--bg:#000;--card:#161b22;--text:#f5f7fa;--muted:#b4bec9;--border:#3a4451;--accent:#5aa9ff;--on-accent:#00152e;--header:#0d1117;--on-header:#fff;--hbtn:rgba(255,255,255,.14);--danger:#ff6b61;--warn:#ffc061;--warn-bg:#3a2a00;--ok:#4ade80;--ok-bg:#0d2e1a;--out:#d6a5ff;--out-bg:#2c1640;--chip:#232a33;--shadow:none}
+[data-theme=night]{--bg:#000;--card:#120000;--text:#ff5a4f;--muted:#c4392f;--border:#4d0a06;--accent:#ff3b30;--on-accent:#000;--header:#000;--on-header:#ff5a4f;--hbtn:#2a0300;--danger:#ff3b30;--warn:#ff8a7f;--warn-bg:#2a0500;--ok:#ff5a4f;--ok-bg:#2a0500;--out:#ff8a7f;--out-bg:#2a0500;--chip:#1e0200;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-top:calc(60px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom));min-height:100vh}
+body.noscroll{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+header{position:fixed;top:0;left:0;right:0;z-index:10;background:var(--header);color:var(--on-header);padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.hbar{height:60px;display:flex;align-items:center;gap:8px;max-width:900px;margin:0 auto}
+header h1{flex:1;font-size:21px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{min-width:48px;height:44px;border:0;border-radius:12px;background:var(--hbtn);color:var(--on-header);font-weight:700;font-size:17px;padding:0 14px}
+.hbtn.back{font-size:28px;padding:0 12px 4px}
+main{max-width:900px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--border);display:flex;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tab{flex:1;height:64px;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700}
+.tab svg{width:27px;height:27px}
+.tab.active{color:var(--accent)}
+input,select,textarea{width:100%;min-height:50px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:10px 12px;font-size:17px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:84px}
+select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23889' stroke-width='2.2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.searchbar{position:relative;margin-bottom:10px}
+.searchbar input{font-size:18px;min-height:56px;padding-left:46px;padding-right:52px}
+.searchbar svg{position:absolute;left:14px;top:16px;width:24px;height:24px;color:var(--muted);pointer-events:none}
+.searchbar .clear{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:22px;background:var(--chip);font-size:18px;font-weight:700}
+.filters{display:flex;gap:8px;margin-bottom:8px}
+.filters select{flex:1;min-width:0;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:0 16px;border-radius:21px;border:2px solid var(--border);background:var(--card);font-weight:700;font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.count{color:var(--muted);font-size:14px;font-weight:600;margin:2px 4px 8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:76px}
+.item:active,.zone:active{opacity:.7}
+.item-main{flex:1;min-width:0}
+.item-name{font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.item-loc{color:var(--muted);font-size:15px;margin-top:2px;font-weight:600}
+.item-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.item-meta:empty{display:none}
+.tag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--chip)}
+.tag.out{background:var(--out-bg);color:var(--out)}
+.tag.low{background:var(--warn-bg);color:var(--warn)}
+.notes{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.qty{min-width:58px;text-align:center;font-size:26px;font-weight:800;line-height:1}
+.qty small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.qty.low{color:var(--warn)}.qty.zero{color:var(--danger)}.qty.out{color:var(--out)}
+@media (min-width:700px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:17px;padding:0 16px;margin-top:10px;text-align:center}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn.outc{border-color:var(--out);color:var(--out)}
+.btn:disabled{opacity:.35}
+.btn.ret{width:auto;margin:0;min-height:48px;padding:0 14px;font-size:15px}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+.stepper{display:flex;gap:10px;align-items:center}
+.stepper button{width:68px;height:58px;flex:none;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);font-size:32px;font-weight:700;line-height:1}
+.stepper input{text-align:center;font-size:26px;font-weight:800;min-height:58px}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+@media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:20px;padding-bottom:24px}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:1}
+.sheet-head h2{flex:1;margin:0;font-size:22px;overflow-wrap:anywhere}
+.icon-btn{width:48px;height:48px;flex:none;border-radius:24px;border:0;background:var(--chip);color:var(--text);font-size:20px;font-weight:800}
+label,.lbl{display:block;font-weight:800;margin:16px 0 6px}
+label input,label select,label textarea{margin-top:6px;font-weight:400}
+.hint{font-weight:500;color:var(--muted);font-size:14px}
+p.hint{margin:6px 2px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:9px;background:none;font-weight:800;font-size:15px;color:var(--muted);padding:0 4px}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.zone{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:84px}
+.zone-main{flex:1;min-width:0}
+.zone-name{font-size:21px;font-weight:800;overflow-wrap:anywhere}
+.zone-sub{color:var(--muted);font-size:15px;font-weight:600}
+.zone .item-meta{margin-top:6px}
+.chev{font-size:30px;color:var(--muted);font-weight:300}
+.group-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px}
+.group-h h3{margin:0;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.group-h .mini{width:auto;padding:0 12px;font-size:14px;font-weight:800;color:var(--accent)}
+.log{padding:12px 14px}
+.log-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.log-time{color:var(--muted);font-size:14px;font-weight:600}
+.log-item{font-weight:800;margin-top:6px;overflow-wrap:anywhere}
+.log-loc{color:var(--muted);font-size:14px;font-weight:600}
+.log-note{font-size:15px;margin-top:4px;font-style:italic}
+.badge{font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;text-transform:uppercase;letter-spacing:.03em;background:var(--chip)}
+.a-out{background:var(--out-bg);color:var(--out)}.a-return{background:var(--ok-bg);color:var(--ok)}.a-used{background:var(--warn-bg);color:var(--warn)}.a-deleted{color:var(--danger)}
+.detail-qty{display:flex;gap:10px;margin:4px 0}
+.big{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+.big span{display:block;font-size:42px;font-weight:800;line-height:1.1}
+.big small{color:var(--muted);font-weight:800;text-transform:uppercase;font-size:12px}
+.big.out span{color:var(--out)}.big.low span{color:var(--warn)}.big.zero span{color:var(--danger)}
+.adjust{display:flex;align-items:center;gap:10px;margin-top:10px}
+.adjust span{flex:1;text-align:center;color:var(--muted);font-weight:700;font-size:15px}
+.adjust button{width:68px;height:52px;border-radius:14px;border:2px solid var(--border);background:var(--card);font-size:28px;font-weight:700}
+.kv{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2px 14px;margin:12px 0}
+.kv>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.kv>div:last-child{border:0}
+.kv dt{color:var(--muted);font-weight:700;flex:none}
+.kv dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+.kv>div.block{display:block}.kv>div.block dd{text-align:left;white-space:pre-wrap;font-weight:500;margin-top:4px}
+.mrow{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px}
+.mname{flex:1;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.mname small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.mini{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--border);background:var(--chip);font-size:18px;font-weight:700}
+.mini:disabled{opacity:.3}
+.addrow{display:flex;gap:8px}.addrow .btn{width:auto;margin:0;min-height:50px}
+.banner{background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.banner .btn{margin-top:8px;min-height:46px}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .big-ico{font-size:52px}
+.empty h3{color:var(--text);margin:8px 0}
+h3.sec{margin:22px 4px 4px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.set-info{color:var(--muted);font-size:15px;font-weight:600;margin:6px 4px 0}
+.compchips{padding-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;z-index:100;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <button id="back" class="hbtn back" data-action="back" aria-label="Back" hidden>‹</button>
+  <h1 id="title">Sailboat Inventory</h1>
+  <button class="hbtn" data-action="new-item" aria-label="Add item">＋ Add</button>
+</div></header>
+
+<main id="main"><div class="empty">Loading…</div></main>
+
+<nav class="tabs">
+  <button class="tab" data-action="tab" data-view="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
+  <button class="tab" data-action="tab" data-view="zones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Zones</button>
+  <button class="tab" data-action="tab" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Activity</button>
+  <button class="tab" data-action="tab" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg>Settings</button>
+</nav>
+
+<input type="file" id="importFile" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+const DEFAULT_ZONES = ['V-Berth','Salon','Galley','Head','Nav Station','Cockpit','Lazarette','Bilge/Engine'];
+const DEFAULT_CATS = ['Spares','Tools','Rigging','Plumbing/Electrical','Provisions','Safety','Medical','Other'];
+const ACTIONS = {
+  out:{l:'Taken out',c:'a-out'}, return:{l:'Returned',c:'a-return'}, used:{l:'Used up',c:'a-used'},
+  added:{l:'New item',c:''}, adjust:{l:'Count changed',c:''}, moved:{l:'Moved',c:''}, deleted:{l:'Deleted',c:'a-deleted'}
+};
+const THEME_COLORS = {light:'#0b2545', dark:'#0d1117', night:'#000000'};
+
+const S = {
+  items:[], log:[], zones:[], categories:[], settings:{theme:'light', lastBackup:0},
+  view:'search', zone:null, zoneTab:'contents', actTab:'out', actZone:'',
+  q:'', cat:'', fzone:'', status:'all', histLimit:100, pendingImport:null
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const getItem = id => S.items.find(i => i.id === id);
+const isLow = it => it.min !== null && it.min !== undefined && it.min !== '' && it.qty <= it.min;
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, {sensitivity:'base', numeric:true});
+const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity:'base', numeric:true});
+function clampInt(v, min, max){ v = parseInt(v, 10); if (isNaN(v)) v = min; return Math.min(max, Math.max(min, v)); }
+function loc(z, c){ return esc(z || 'No zone') + (c ? ' › ' + esc(c) : ''); }
+function allZones(){ const z = [...S.zones]; S.items.forEach(i => { if (i.zone && !z.includes(i.zone)) z.push(i.zone); }); return z; }
+function allCats(){ const c = [...S.categories]; S.items.forEach(i => { if (i.category && !c.includes(i.category)) c.push(i.category); }); return c; }
+function fmtTime(ts){
+  const d = new Date(ts), o = {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'};
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleString([], o);
+}
+function dateStamp(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+let toastTimer;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300); }
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('IndexedDB not available'));
+    const r = indexedDB.open('sailboat-inventory', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('log')) d.createObjectStore('log', {keyPath:'id', autoIncrement:true});
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', {keyPath:'key'});
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function getAll(store){
+  return new Promise((res, rej) => { const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+function write(store, fn){
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readwrite');
+    const r = fn(t.objectStore(store));
+    t.oncomplete = () => res(r && r.result);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error || new Error('Save failed'));
+  });
+}
+const putMany = (store, arr) => write(store, s => { arr.forEach(x => s.put(x)); });
+const clearStore = store => write(store, s => { s.clear(); });
+function saveMeta(){
+  return write('meta', s => {
+    s.put({key:'zones', value:S.zones}); s.put({key:'categories', value:S.categories}); s.put({key:'settings', value:S.settings});
+  });
+}
+async function saveItem(it){
+  it.updated = now();
+  await write('items', s => s.put(it));
+  const i = S.items.findIndex(x => x.id === it.id);
+  if (i >= 0) S.items[i] = it; else S.items.push(it);
+}
+async function removeItem(id){ await write('items', s => s.delete(id)); S.items = S.items.filter(x => x.id !== id); }
+async function addLog(it, action, qty, note, extra = {}){
+  const e = Object.assign({ts:now(), itemId:it.id, itemName:it.name, zone:it.zone || '', compartment:it.compartment || '', action, qty, note:note || ''}, extra);
+  e.id = await write('log', s => s.add(e));
+  S.log.push(e);
+}
+async function reloadData(){
+  const [items, log] = await Promise.all([getAll('items'), getAll('log')]);
+  S.items = items;
+  S.log = log.sort((a, b) => a.ts - b.ts || a.id - b.id);
+}
+async function load(){
+  db = await openDB();
+  await reloadData();
+  const meta = await getAll('meta');
+  const m = Object.fromEntries(meta.map(x => [x.key, x.value]));
+  S.zones = Array.isArray(m.zones) ? m.zones : DEFAULT_ZONES.slice();
+  S.categories = Array.isArray(m.categories) ? m.categories : DEFAULT_CATS.slice();
+  S.settings = Object.assign({theme:'light', lastBackup:0}, m.settings || {});
+  if (!m.zones) await saveMeta();
+}
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  const t = S.settings.theme || 'light';
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', THEME_COLORS[t] || THEME_COLORS.light);
+}
+
+/* ---------- shared components ---------- */
+function itemCard(it, opt = {}){
+  const low = isLow(it);
+  const showOut = opt.returnBtn;
+  const qtyCls = showOut ? 'out' : it.qty === 0 ? 'zero' : low ? 'low' : '';
+  return `<div class="card item" data-action="open-item" data-id="${esc(it.id)}">
+    <div class="item-main">
+      <div class="item-name">${esc(it.name)}</div>
+      ${opt.noLoc ? '' : `<div class="item-loc">${loc(it.zone, it.compartment)}</div>`}
+      <div class="item-meta">${it.category ? `<span class="tag">${esc(it.category)}</span>` : ''}${!showOut && it.outQty > 0 ? `<span class="tag out">${it.outQty} taken out</span>` : ''}${low ? '<span class="tag low">Low stock</span>' : ''}${showOut ? `<span class="tag">${it.qty} still in locker</span>` : ''}</div>
+      ${it.notes && !showOut ? `<div class="notes">${esc(it.notes)}</div>` : ''}
+    </div>
+    ${showOut ? `<button class="btn ret" data-action="return" data-id="${esc(it.id)}">Return</button>` : ''}
+    <div class="qty ${qtyCls}">${showOut ? it.outQty : it.qty}<small>${showOut ? 'out' : 'qty'}</small></div>
+  </div>`;
+}
+function logRow(l){
+  const a = ACTIONS[l.action] || {l:l.action, c:''};
+  let q = '';
+  if (l.action === 'adjust') q = `<b>${l.qty > 0 ? '+' : ''}${l.qty}</b> `;
+  else if (l.qty) q = `<b>${l.qty}×</b> `;
+  const where = l.action === 'moved' ? `${loc(l.zone, l.compartment)} → ${loc(l.toZone, l.toCompartment)}` : loc(l.zone, l.compartment);
+  return `<div class="card log">
+    <div class="log-top"><span class="badge ${a.c}">${esc(a.l)}</span><span class="log-time">${esc(fmtTime(l.ts))}</span></div>
+    <div class="log-item">${q}${esc(l.itemName)}</div>
+    <div class="log-loc">${where}</div>
+    ${l.note ? `<div class="log-note">“${esc(l.note)}”</div>` : ''}
+  </div>`;
+}
+function stepper(id, val, min, max){
+  return `<div class="stepper">
+    <button type="button" data-action="step" data-target="${id}" data-d="-1" aria-label="Decrease">−</button>
+    <input id="${id}" type="number" inputmode="numeric" pattern="[0-9]*" value="${val}" min="${min}" ${max != null ? `max="${max}"` : ''}>
+    <button type="button" data-action="step" data-target="${id}" data-d="1" aria-label="Increase">+</button>
+  </div>`;
+}
+function zoneOptions(sel){
+  const zs = allZones(); if (sel && !zs.includes(sel)) zs.push(sel);
+  return (zs.length ? '' : '<option value="">— none —</option>') +
+    zs.map(z => `<option value="${esc(z)}" ${z === sel ? 'selected' : ''}>${esc(z)}</option>`).join('') +
+    '<option value="__new">＋ Add new zone…</option>';
+}
+function catOptions(sel){
+  const cs = allCats(); if (sel && !cs.includes(sel)) cs.push(sel);
+  return `<option value="" ${!sel ? 'selected' : ''}>— Uncategorized —</option>` +
+    cs.map(c => `<option value="${esc(c)}" ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('') +
+    '<option value="__new">＋ Add new category…</option>';
+}
+function backupBanner(){
+  if (!S.items.length) return '';
+  const lb = S.settings.lastBackup, days = lb ? Math.floor((now() - lb) / 864e5) : null;
+  if (lb && days < 14) return '';
+  return `<div class="banner">${lb ? `Your last backup was ${days} days ago.` : 'You haven’t made a backup yet.'}
+    <button class="btn primary" data-action="export">Back Up Now</button></div>`;
+}
+function setHeader(title, back){ $('#title').textContent = title; $('#back').hidden = !back; }
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === S.view || (S.view === 'zone' && b.dataset.view === 'zones')));
+  const m = $('#main');
+  ({search:renderSearch, zones:renderZones, zone:renderZone, activity:renderActivity, settings:renderSettings}[S.view] || renderSearch)(m);
+}
+
+function renderSearch(m){
+  setHeader('Search Everything');
+  const cats = allCats(), zs = allZones();
+  m.innerHTML = `${backupBanner()}
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Search name, notes, part #…" value="${esc(S.q)}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+      <button class="clear" data-action="clear-search" aria-label="Clear search" ${S.q ? '' : 'hidden'}>✕</button>
+    </div>
+    <div class="filters">
+      <select id="fcat" aria-label="Category filter"><option value="">All categories</option>${cats.map(c => `<option value="${esc(c)}" ${c === S.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="fzone" aria-label="Zone filter"><option value="">All zones</option>${zs.map(z => `<option value="${esc(z)}" ${z === S.fzone ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
+    </div>
+    <div class="chips">${[['all','All items'],['out','Taken out'],['low','Low stock']].map(([k, l]) => `<button class="chip ${S.status === k ? 'on' : ''}" data-action="status" data-v="${k}">${l}</button>`).join('')}</div>
+    <div id="results"></div>`;
+  const q = $('#q');
+  q.addEventListener('input', () => { S.q = q.value; $('.searchbar .clear').hidden = !S.q; renderResults(); });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') q.blur(); });
+  renderResults();
+}
+function filterItems(){
+  const words = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.items.filter(it => {
+    if (S.cat && it.category !== S.cat) return false;
+    if (S.fzone && it.zone !== S.fzone) return false;
+    if (S.status === 'out' && !(it.outQty > 0)) return false;
+    if (S.status === 'low' && !isLow(it)) return false;
+    if (!words.length) return true;
+    const hay = [it.name, it.notes, it.zone, it.compartment, it.category].join(' ').toLowerCase();
+    return words.every(w => hay.includes(w));
+  }).sort(byName);
+}
+function renderResults(){
+  const r = $('#results'); if (!r) return;
+  if (!S.items.length){
+    r.innerHTML = `<div class="empty"><div class="big-ico">⛵</div><h3>No items yet</h3><p>Start by adding the things stored aboard and where they live.</p><button class="btn primary" data-action="new-item">＋ Add First Item</button></div>`;
+    return;
+  }
+  const list = filterItems();
+  r.innerHTML = `<div class="count">${list.length === S.items.length ? plural(list.length, 'item') : `${list.length} of ${S.items.length} items`}</div>` +
+    (list.length ? `<div class="grid">${list.map(it => itemCard(it)).join('')}</div>` :
+      `<div class="empty"><div class="big-ico">🔍</div><h3>Nothing found</h3><p>Try fewer words or clear the filters.</p></div>`);
+}
+
+function renderZones(m){
+  setHeader('Browse by Zone');
+  const zs = allZones();
+  if (S.items.some(i => !i.zone)) zs.push('');
+  m.innerHTML = `<p class="hint">Tap a zone to see what’s stored there, what’s been taken out, and its history.</p>` +
+    `<div class="grid">${zs.map(z => {
+      const its = S.items.filter(i => (i.zone || '') === z);
+      const comps = new Set(its.map(i => i.compartment || '')).size;
+      const out = its.reduce((n, i) => n + (i.outQty || 0), 0);
+      const low = its.filter(isLow).length;
+      return `<div class="card zone" data-action="open-zone" data-zone="${esc(z)}">
+        <div class="zone-main"><div class="zone-name">${esc(z || 'No zone')}</div>
+        <div class="zone-sub">${its.length ? `${plural(its.length, 'item')} · ${plural(comps, 'compartment')}` : 'Empty'}</div>
+        <div class="item-meta">${out ? `<span class="tag out">${out} taken out</span>` : ''}${low ? `<span class="tag low">${low} low</span>` : ''}</div></div>
+        <div class="chev">›</div></div>`;
+    }).join('')}</div>
+    <button class="btn" data-action="manage" data-kind="zones">Add / Edit Zones</button>`;
+}
+
+function renderZone(m){
+  const z = S.zone ?? '';
+  setHeader(z || 'No zone', true);
+  const items = S.items.filter(i => (i.zone || '') === z).sort(byName);
+  const out = items.filter(i => i.outQty > 0);
+  const hist = S.log.filter(l => (l.zone || '') === z || (l.action === 'moved' && (l.toZone || '') === z));
+  const tab = S.zoneTab;
+  let h = `<div class="seg">
+    <button data-action="zonetab" data-v="contents" class="${tab === 'contents' ? 'on' : ''}">Contents (${items.length})</button>
+    <button data-action="zonetab" data-v="out" class="${tab === 'out' ? 'on' : ''}">Taken Out (${out.reduce((n, i) => n + i.outQty, 0)})</button>
+    <button data-action="zonetab" data-v="hist" class="${tab === 'hist' ? 'on' : ''}">History</button></div>`;
+  if (tab === 'contents'){
+    h += `<button class="btn primary" data-action="new-item" data-zone="${esc(z)}">＋ Add Item to ${esc(z || 'this zone')}</button>`;
+    if (!items.length) h += `<div class="empty"><div class="big-ico">📦</div><h3>Nothing stored here yet</h3></div>`;
+    const groups = {};
+    items.forEach(i => (groups[i.compartment || ''] = groups[i.compartment || ''] || []).push(i));
+    Object.keys(groups).sort((a, b) => a === '' ? 1 : b === '' ? -1 : cmp(a, b)).forEach(c => {
+      h += `<div class="group-h"><h3>${esc(c || 'No compartment')} · ${groups[c].length}</h3>
+        <button class="mini" data-action="new-item" data-zone="${esc(z)}" data-comp="${esc(c)}">＋ Add here</button></div>
+        <div class="grid">${groups[c].map(i => itemCard(i, {noLoc:true})).join('')}</div>`;
+    });
+  } else if (tab === 'out'){
+    h += out.length ? `<p class="hint">Items taken out of ${esc(z || 'this zone')} that haven’t been put back yet.</p><div class="grid">${out.map(i => itemCard(i, {returnBtn:true})).join('')}</div>`
+      : `<div class="empty"><div class="big-ico">✅</div><h3>Everything is in its place</h3><p>Nothing from this zone is currently taken out.</p></div>`;
+  } else {
+    h += historyList(hist);
+  }
+  m.innerHTML = h;
+}
+function historyList(list){
+  if (!list.length) return `<div class="empty"><div class="big-ico">🕘</div><h3>No history yet</h3></div>`;
+  const shown = list.slice().reverse().slice(0, S.histLimit);
+  return shown.map(logRow).join('') + (list.length > shown.length ? `<button class="btn" data-action="more">Show More (${list.length - shown.length} older)</button>` : '');
+}
+
+function renderActivity(m){
+  setHeader('Activity');
+  const out = S.items.filter(i => i.outQty > 0);
+  const total = out.reduce((n, i) => n + i.outQty, 0);
+  let h = `<div class="seg">
+    <button data-action="acttab" data-v="out" class="${S.actTab === 'out' ? 'on' : ''}">Currently Out (${total})</button>
+    <button data-action="acttab" data-v="hist" class="${S.actTab === 'hist' ? 'on' : ''}">History (${S.log.length})</button></div>`;
+  if (S.actTab === 'out'){
+    if (!out.length) h += `<div class="empty"><div class="big-ico">✅</div><h3>Everything is in its place</h3><p>Use “Take Out” on an item when you remove it from its locker.</p></div>`;
+    const zs = [...new Set(out.map(i => i.zone || ''))].sort((a, b) => allZones().indexOf(a) - allZones().indexOf(b));
+    zs.forEach(z => {
+      const its = out.filter(i => (i.zone || '') === z).sort(byName);
+      h += `<div class="group-h"><h3>${esc(z || 'No zone')}</h3></div><div class="grid">${its.map(i => itemCard(i, {returnBtn:true})).join('')}</div>`;
+    });
+  } else {
+    const zs = allZones();
+    h += `<div class="filters"><select id="actZone" aria-label="Zone filter"><option value="">All zones</option>${zs.map(z => `<option value="${esc(z)}" ${z === S.actZone ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select></div>`;
+    const list = S.actZone ? S.log.filter(l => l.zone === S.actZone || (l.action === 'moved' && l.toZone === S.actZone)) : S.log;
+    h += historyList(list);
+  }
+  m.innerHTML = h;
+}
+
+function renderSettings(m){
+  setHeader('Settings');
+  const lb = S.settings.lastBackup;
+  const th = S.settings.theme;
+  m.innerHTML = `
+    <h3 class="sec">Appearance</h3>
+    <div class="seg">${[['light','Day'],['dark','Dark'],['night','Night (red)']].map(([k, l]) => `<button data-action="theme" data-v="${k}" class="${th === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <p class="hint">Night (red) mode helps protect your night vision on watch.</p>
+
+    <h3 class="sec">Backup</h3>
+    <div class="set-info">Last backup: ${lb ? `${esc(fmtTime(lb))} (${Math.floor((now() - lb) / 864e5)} days ago)` : '<b>Never</b>'}</div>
+    <button class="btn primary" data-action="export">⬆︎ Export Backup (JSON)</button>
+    <button class="btn" data-action="import">⬇︎ Import Backup</button>
+    <button class="btn" data-action="export-csv">Export Spreadsheet (CSV)</button>
+    <p class="hint">Tip: when the share sheet opens, choose “Save to Files” → iCloud Drive, or AirDrop it to your iPad. Import the same file on the other device to copy your inventory over.</p>
+
+    <h3 class="sec">Lists</h3>
+    <button class="btn" data-action="manage" data-kind="zones">Manage Zones (${S.zones.length})</button>
+    <button class="btn" data-action="manage" data-kind="categories">Manage Categories (${S.categories.length})</button>
+
+    <h3 class="sec">Data</h3>
+    <div class="set-info">${plural(S.items.length, 'item')} · ${plural(S.log.length, 'history entry').replace('entrys', 'entries')}</div>
+    <div class="set-info" id="storageInfo"></div>
+    <button class="btn" data-action="clear-log">Clear Activity History</button>
+    <button class="btn danger" data-action="erase">Erase All Data</button>
+
+    <h3 class="sec">About</h3>
+    <div class="set-info">Sailboat Inventory v${APP_VERSION}. Everything is stored only on this device and works with no internet connection.</div>
+    <div style="height:20px"></div>`;
+  if (navigator.storage && navigator.storage.persisted){
+    navigator.storage.persisted().then(p => { const el = $('#storageInfo'); if (el) el.textContent = p ? 'Storage: protected from automatic clean-up ✓' : 'Storage: standard (keep regular backups)'; }).catch(() => {});
+  }
+}
+
+/* ---------- sheets ---------- */
+function sheet(html, keepScroll){
+  let o = $('#overlay');
+  if (!o){
+    o = document.createElement('div'); o.id = 'overlay'; o.className = 'overlay'; o.dataset.action = 'overlay';
+    o.innerHTML = '<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>';
+    document.body.appendChild(o);
+  }
+  const sh = $('#sheet'), st = sh.scrollTop;
+  sh.innerHTML = html;
+  sh.scrollTop = keepScroll ? st : 0;
+  document.body.classList.add('noscroll');
+}
+function closeSheet(){ const o = $('#overlay'); if (o) o.remove(); document.body.classList.remove('noscroll'); }
+const head = t => `<div class="sheet-head"><h2>${t}</h2><button class="icon-btn" data-action="close" aria-label="Close">✕</button></div>`;
+
+function openItem(id, keep){
+  const it = getItem(id); if (!it){ closeSheet(); return; }
+  const low = isLow(it);
+  const hist = S.log.filter(l => l.itemId === id).slice(-6).reverse();
+  sheet(`${head(esc(it.name))}
+    <div class="detail-qty">
+      <div class="big ${it.qty === 0 ? 'zero' : low ? 'low' : ''}"><span>${it.qty}</span><small>In locker</small></div>
+      ${it.outQty > 0 ? `<div class="big out"><span>${it.outQty}</span><small>Taken out</small></div>` : ''}
+    </div>
+    <div class="adjust">
+      <button data-action="adj" data-id="${esc(id)}" data-d="-1" aria-label="Remove one">−</button>
+      <span>Quick count adjust</span>
+      <button data-action="adj" data-id="${esc(id)}" data-d="1" aria-label="Add one">+</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" data-action="takeout" data-id="${esc(id)}" ${it.qty < 1 ? 'disabled' : ''}>Take Out</button>
+      ${it.outQty > 0 ? `<button class="btn outc" data-action="return" data-id="${esc(id)}">Return</button>` : ''}
+    </div>
+    <dl class="kv">
+      <div><dt>Zone</dt><dd>${esc(it.zone || '—')}</dd></div>
+      <div><dt>Compartment</dt><dd>${esc(it.compartment || '—')}</dd></div>
+      <div><dt>Category</dt><dd>${esc(it.category || '—')}</dd></div>
+      ${it.min != null ? `<div><dt>Low-stock alert</dt><dd>at ${it.min} or fewer${low ? ' ⚠︎' : ''}</dd></div>` : ''}
+      ${it.notes ? `<div class="block"><dt>Notes</dt><dd>${esc(it.notes)}</dd></div>` : ''}
+    </dl>
+    <button class="btn" data-action="edit-item" data-id="${esc(id)}">Edit Item</button>
+    ${hist.length ? `<h3 class="sec">Recent history</h3>${hist.map(logRow).join('')}` : ''}`, keep);
+}
+
+function openForm(id, preset = {}){
+  const it = id ? getItem(id) : {name:'', qty:1, zone: preset.zone !== undefined ? preset.zone : (S.lastZone ?? allZones()[0] ?? ''),
+    compartment: preset.compartment || '', category: preset.category ?? S.lastCat ?? '', notes:'', min:null};
+  if (!it) return;
+  sheet(`${head(id ? 'Edit Item' : 'New Item')}
+    <form id="itemForm" data-id="${esc(id || '')}" autocomplete="off">
+      <label>Item name<input id="f-name" value="${esc(it.name)}" placeholder="e.g. Impeller, Jabsco 1210-0001" autocapitalize="words"></label>
+      <div class="lbl">Quantity</div>${stepper('f-qty', it.qty, 0, null)}
+      <label>Zone<select id="f-zone">${zoneOptions(it.zone)}</select></label>
+      <label>Compartment<input id="f-comp" value="${esc(it.compartment)}" placeholder="e.g. Under port settee, aft"></label>
+      <div class="chips compchips" id="compChips"></div>
+      <label>Category<select id="f-cat">${catOptions(it.category)}</select></label>
+      <label>Low-stock alert at <span class="hint">(optional)</span><input id="f-min" type="number" inputmode="numeric" pattern="[0-9]*" min="0" value="${it.min ?? ''}" placeholder="Leave blank for no alert"></label>
+      <label>Notes <span class="hint">part numbers, sizes, etc.</span><textarea id="f-notes" rows="3">${esc(it.notes)}</textarea></label>
+      <button type="submit" class="btn primary">Save</button>
+      ${!id ? '<button type="button" class="btn" data-action="save-another">Save &amp; Add Another Here</button>' : ''}
+      ${id ? `<button type="button" class="btn danger" data-action="delete-item" data-id="${esc(id)}">Delete Item</button>` : ''}
+    </form>`);
+  $('#f-zone').dataset.prev = $('#f-zone').value;
+  $('#f-cat').dataset.prev = $('#f-cat').value;
+  updateCompChips();
+  if (!id) setTimeout(() => $('#f-name') && $('#f-name').focus(), 250);
+}
+function updateCompChips(){
+  const z = $('#f-zone') && $('#f-zone').value, box = $('#compChips'); if (!box) return;
+  const comps = [...new Set(S.items.filter(i => i.zone === z && i.compartment).map(i => i.compartment))].sort(cmp);
+  box.innerHTML = comps.map(c => `<button type="button" class="chip" data-action="pick-comp" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+  box.hidden = !comps.length;
+}
+async function submitForm(id, another){
+  const name = $('#f-name').value.trim();
+  if (!name){ toast('Please enter an item name'); $('#f-name').focus(); return; }
+  const zv = $('#f-zone').value, cv = $('#f-cat').value, minStr = $('#f-min').value.trim();
+  const data = {
+    name, qty: Math.max(0, parseInt($('#f-qty').value, 10) || 0),
+    zone: zv === '__new' ? '' : zv, compartment: $('#f-comp').value.trim(),
+    category: cv === '__new' ? '' : cv, notes: $('#f-notes').value.trim(),
+    min: minStr === '' ? null : Math.max(0, parseInt(minStr, 10) || 0)
+  };
+  try {
+    if (id){
+      const old = Object.assign({}, getItem(id));
+      const it = Object.assign({}, old, data);
+      await saveItem(it);
+      if (data.qty !== old.qty) await addLog(it, 'adjust', data.qty - old.qty, 'Count edited');
+      if (data.zone !== old.zone || data.compartment !== old.compartment)
+        await addLog(Object.assign({}, it, {zone:old.zone, compartment:old.compartment}), 'moved', it.qty, '', {toZone:data.zone, toCompartment:data.compartment});
+      toast('Saved');
+      openItem(id);
+    } else {
+      const it = Object.assign({id:uid(), created:now(), outQty:0}, data);
+      await saveItem(it);
+      await addLog(it, 'added', data.qty, '');
+      S.lastZone = data.zone; S.lastCat = data.category;
+      if (another){ toast(`Saved “${name}” — add the next one`); openForm(null, {zone:data.zone, compartment:data.compartment, category:data.category}); }
+      else { closeSheet(); toast('Item added'); }
+    }
+    render();
+  } catch (err){ alert('Could not save: ' + err.message); }
+}
+async function deleteItem(id){
+  const it = getItem(id); if (!it) return;
+  if (!confirm(`Delete “${it.name}”? This cannot be undone.`)) return;
+  await addLog(it, 'deleted', it.qty, '');
+  await removeItem(id);
+  closeSheet(); toast('Item deleted'); render();
+}
+async function adjust(id, d){
+  const it = getItem(id); if (!it) return;
+  const nq = Math.max(0, it.qty + d); if (nq === it.qty) return;
+  it.qty = nq; await saveItem(it);
+  const last = S.log[S.log.length - 1];
+  if (last && last.itemId === id && last.action === 'adjust' && !last.note && now() - last.ts < 60000){
+    last.qty += d; last.ts = now();
+    if (last.qty === 0){ await write('log', s => s.delete(last.id)); S.log.pop(); }
+    else await write('log', s => s.put(last));
+  } else await addLog(it, 'adjust', d, '');
+  openItem(id, true); render();
+}
+
+function openTake(id){
+  const it = getItem(id); if (!it || it.qty < 1) return;
+  sheet(`${head('Take Out')}
+    <div class="item-name">${esc(it.name)}</div>
+    <div class="item-loc">From ${loc(it.zone, it.compartment)} · ${it.qty} in locker</div>
+    <div class="lbl">How many?</div>${stepper('tq', 1, 1, it.qty)}
+    <label>Note <span class="hint">(optional — where it went, why)</span><input id="tnote" placeholder="e.g. In cockpit for engine service"></label>
+    <button class="btn primary" data-action="do-take" data-id="${esc(id)}" data-mode="out">Take Out — Will Put Back</button>
+    <button class="btn" data-action="do-take" data-id="${esc(id)}" data-mode="used">Used Up / Consumed</button>
+    <button class="btn danger" data-action="open-item" data-id="${esc(id)}">Cancel</button>`);
+}
+async function doTake(id, mode){
+  const it = getItem(id); if (!it) return;
+  const n = clampInt($('#tq').value, 1, it.qty); if (it.qty < 1) return;
+  const note = $('#tnote').value.trim();
+  it.qty -= n; if (mode === 'out') it.outQty = (it.outQty || 0) + n;
+  await saveItem(it);
+  await addLog(it, mode === 'out' ? 'out' : 'used', n, note);
+  toast(mode === 'out' ? `${n} × ${it.name} taken out` : `${n} × ${it.name} used`);
+  openItem(id); render();
+}
+function openReturn(id){
+  const it = getItem(id); if (!it || !(it.outQty > 0)) return;
+  sheet(`${head('Return Item')}
+    <div class="item-name">${esc(it.name)}</div>
+    <div class="item-loc">Back to ${loc(it.zone, it.compartment)} · ${it.outQty} taken out</div>
+    <div class="lbl">How many?</div>${stepper('rq', it.outQty, 1, it.outQty)}
+    <label>Note <span class="hint">(optional)</span><input id="rnote"></label>
+    <button class="btn primary" data-action="do-return" data-id="${esc(id)}" data-mode="return">Put Back in Locker</button>
+    <button class="btn" data-action="do-return" data-id="${esc(id)}" data-mode="used">It Was Used Up</button>
+    <button class="btn danger" data-action="close">Cancel</button>`);
+}
+async function doReturn(id, mode){
+  const it = getItem(id); if (!it || !(it.outQty > 0)) return;
+  const n = clampInt($('#rq').value, 1, it.outQty);
+  const note = $('#rnote').value.trim();
+  it.outQty -= n; if (mode === 'return') it.qty += n;
+  await saveItem(it);
+  await addLog(it, mode === 'return' ? 'return' : 'used', n, note);
+  toast(mode === 'return' ? `${n} × ${it.name} returned` : `${n} × ${it.name} marked used`);
+  openItem(id); render();
+}
+
+/* ---------- manage zones / categories ---------- */
+function openManage(kind){
+  const isZ = kind === 'zones', list = isZ ? S.zones : S.categories, field = isZ ? 'zone' : 'category';
+  const rows = list.map((n, i) => {
+    const c = S.items.filter(it => it[field] === n).length;
+    return `<div class="card mrow"><div class="mname">${esc(n)}<small>${plural(c, 'item')}</small></div>
+      <button class="mini" data-action="m-up" data-kind="${kind}" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+      <button class="mini" data-action="m-down" data-kind="${kind}" data-i="${i}" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
+      <button class="mini" data-action="m-ren" data-kind="${kind}" data-i="${i}" aria-label="Rename">✎</button>
+      <button class="mini" data-action="m-del" data-kind="${kind}" data-i="${i}" aria-label="Delete">🗑</button></div>`;
+  }).join('');
+  sheet(`${head(isZ ? 'Manage Zones' : 'Manage Categories')}
+    <p class="hint">Renaming updates every item${isZ ? ' and its history' : ''}. Use ↑ ↓ to set the order lists appear in.</p>
+    ${rows || '<div class="empty">None yet</div>'}
+    <div class="lbl">Add ${isZ ? 'a zone' : 'a category'}</div>
+    <div class="addrow"><input id="m-new" placeholder="${isZ ? 'e.g. Port Settee' : 'e.g. Fishing Gear'}" autocapitalize="words" enterkeyhint="done">
+    <button class="btn primary" data-action="m-add" data-kind="${kind}">Add</button></div>`, true);
+}
+async function mAction(a, kind, i){
+  const isZ = kind === 'zones', list = isZ ? S.zones : S.categories, field = isZ ? 'zone' : 'category';
+  const exists = (v, skip) => list.some((x, j) => j !== skip && x.toLowerCase() === v.toLowerCase());
+  if (a === 'm-add'){
+    const v = $('#m-new').value.trim(); if (!v) return;
+    if (exists(v)){ toast('That name already exists'); return; }
+    list.push(v); toast(`Added “${v}”`);
+  } else if (a === 'm-up' && i > 0){ [list[i - 1], list[i]] = [list[i], list[i - 1]]; }
+  else if (a === 'm-down' && i < list.length - 1){ [list[i + 1], list[i]] = [list[i], list[i + 1]]; }
+  else if (a === 'm-ren'){
+    const old = list[i], v = (prompt(`Rename “${old}” to:`, old) || '').trim();
+    if (!v || v === old) return;
+    if (exists(v, i)){ alert('That name already exists.'); return; }
+    list[i] = v;
+    const its = S.items.filter(it => it[field] === old); its.forEach(it => { it[field] = v; });
+    await putMany('items', its);
+    if (isZ){
+      const ls = S.log.filter(l => l.zone === old || l.toZone === old);
+      ls.forEach(l => { if (l.zone === old) l.zone = v; if (l.toZone === old) l.toZone = v; });
+      await putMany('log', ls);
+      if (S.zone === old) S.zone = v;
+      if (S.fzone === old) S.fzone = v;
+      if (S.actZone === old) S.actZone = v;
+    } else if (S.cat === old) S.cat = v;
+  } else if (a === 'm-del'){
+    const n = list[i], its = S.items.filter(it => it[field] === n);
+    if (isZ && its.length){ alert(`“${n}” still holds ${plural(its.length, 'item')}. Move them to another zone first, or rename the zone instead.`); return; }
+    if (!confirm(its.length ? `Delete category “${n}”? ${plural(its.length, 'item')} will become Uncategorized.` : `Delete “${n}”?`)) return;
+    if (its.length){ its.forEach(it => { it.category = ''; }); await putMany('items', its); }
+    list.splice(i, 1);
+  }
+  await saveMeta();
+  openManage(kind); render();
+}
+
+/* ---------- backup ---------- */
+async function saveFile(name, text, mime){
+  const blob = new Blob([text], {type:mime});
+  try {
+    const file = new File([blob], name, {type:mime});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:name});
+      return true;
+    }
+  } catch (e){ if (e.name === 'AbortError') return false; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  return true;
+}
+async function exportJSON(){
+  const data = {app:'sailboat-inventory', format:1, appVersion:APP_VERSION, exported:new Date().toISOString(),
+    zones:S.zones, categories:S.categories, items:S.items, log:S.log};
+  const ok = await saveFile(`boat-inventory-${dateStamp()}.json`, JSON.stringify(data, null, 1), 'application/json');
+  if (ok){ S.settings.lastBackup = now(); await saveMeta(); toast('Backup exported'); render(); }
+}
+async function exportCSV(){
+  const cell = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = [['Name','Quantity','Taken Out','Zone','Compartment','Category','Low Stock At','Notes']];
+  const zs = allZones();
+  S.items.slice().sort((a, b) => (zs.indexOf(a.zone) - zs.indexOf(b.zone)) || cmp(a.compartment || '', b.compartment || '') || byName(a, b))
+    .forEach(i => rows.push([i.name, i.qty, i.outQty || 0, i.zone, i.compartment, i.category, i.min ?? '', i.notes]));
+  await saveFile(`boat-inventory-${dateStamp()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv');
+}
+function normItem(x){
+  const int = v => Math.max(0, parseInt(v, 10) || 0);
+  return {id:String(x.id || uid()), name:String(x.name || 'Unnamed item'), qty:int(x.qty), outQty:int(x.outQty),
+    zone:String(x.zone || ''), compartment:String(x.compartment || ''), category:String(x.category || ''), notes:String(x.notes || ''),
+    min:(x.min === null || x.min === undefined || x.min === '') ? null : int(x.min), created:+x.created || now(), updated:+x.updated || now()};
+}
+function normLog(x){
+  const e = {ts:+x.ts || now(), itemId:String(x.itemId || ''), itemName:String(x.itemName || ''), zone:String(x.zone || ''),
+    compartment:String(x.compartment || ''), action:String(x.action || ''), qty:Number(x.qty) || 0, note:String(x.note || '')};
+  if (x.toZone !== undefined){ e.toZone = String(x.toZone || ''); e.toCompartment = String(x.toCompartment || ''); }
+  return e;
+}
+async function handleImportFile(file){
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.items)) throw new Error('This is not a Sailboat Inventory backup file.');
+    S.pendingImport = data;
+    const when = data.exported ? fmtTime(Date.parse(data.exported)) : 'unknown date';
+    sheet(`${head('Import Backup')}
+      <div class="card"><b>${esc(file.name)}</b><div class="hint">Made ${esc(when)}<br>${plural(data.items.length, 'item')} · ${(data.log || []).length} history entries</div></div>
+      <button class="btn primary" data-action="do-import" data-mode="replace">Replace Everything With Backup</button>
+      <p class="hint">Deletes what’s on this device now and restores the backup exactly.</p>
+      <button class="btn" data-action="do-import" data-mode="merge">Merge Into Current Inventory</button>
+      <p class="hint">Keeps your current items and adds anything new from the backup. When the same item is in both, the most recently changed version wins.</p>
+      <button class="btn danger" data-action="close">Cancel</button>`);
+  } catch (err){ alert('Could not import: ' + err.message); }
+  finally { $('#importFile').value = ''; }
+}
+async function doImport(mode){
+  const d = S.pendingImport; if (!d) return;
+  if (mode === 'replace' && !confirm('Replace ALL current data on this device with the backup?')) return;
+  try {
+    const items = d.items.map(normItem), logs = (Array.isArray(d.log) ? d.log : []).map(normLog);
+    const strList = v => Array.isArray(v) ? v.map(String).filter(Boolean) : null;
+    if (mode === 'replace'){
+      await clearStore('items'); await clearStore('log');
+      await putMany('items', items);
+      await write('log', s => { logs.forEach(l => s.add(l)); });
+      S.zones = strList(d.zones) || DEFAULT_ZONES.slice();
+      S.categories = strList(d.categories) || DEFAULT_CATS.slice();
+    } else {
+      const changed = items.filter(i => { const cur = getItem(i.id); return !cur || i.updated > (cur.updated || 0); });
+      await putMany('items', changed);
+      const key = l => `${l.ts}|${l.itemId}|${l.action}|${l.qty}`;
+      const have = new Set(S.log.map(key));
+      const add = logs.filter(l => !have.has(key(l)));
+      await write('log', s => { add.forEach(l => s.add(l)); });
+      (strList(d.zones) || []).forEach(z => { if (!S.zones.includes(z)) S.zones.push(z); });
+      (strList(d.categories) || []).forEach(c => { if (!S.categories.includes(c)) S.categories.push(c); });
+    }
+    await saveMeta();
+    await reloadData();
+    S.pendingImport = null; S.cat = ''; S.fzone = ''; S.actZone = '';
+    closeSheet(); toast(mode === 'replace' ? 'Backup restored' : 'Backup merged'); render();
+  } catch (err){ alert('Import failed: ' + err.message); }
+}
+async function clearLog(){
+  if (!S.log.length) return toast('History is already empty');
+  if (!confirm('Clear all activity history? Item quantities and “taken out” counts are kept.')) return;
+  await clearStore('log'); S.log = []; toast('History cleared'); render();
+}
+async function eraseAll(){
+  if (!confirm('Erase ALL items, history, zones and categories from this device?')) return;
+  if ((prompt('Type ERASE to confirm:') || '').trim().toUpperCase() !== 'ERASE') return toast('Cancelled');
+  await clearStore('items'); await clearStore('log');
+  S.items = []; S.log = []; S.zones = DEFAULT_ZONES.slice(); S.categories = DEFAULT_CATS.slice(); S.settings.lastBackup = 0;
+  await saveMeta(); toast('All data erased'); render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  const a = el.dataset.action, d = el.dataset;
+  if (a === 'overlay'){ if (e.target === el) closeSheet(); return; }
+  if (el.disabled) return;
+  switch (a){
+    case 'tab': S.view = d.view; S.zone = null; S.histLimit = 100; closeSheet(); render(); window.scrollTo(0, 0); break;
+    case 'back': S.view = 'zones'; render(); window.scrollTo(0, 0); break;
+    case 'new-item': openForm(null, {zone: d.zone !== undefined ? d.zone : (S.view === 'zone' ? S.zone : undefined), compartment: d.comp || ''}); break;
+    case 'open-item': openItem(d.id); break;
+    case 'edit-item': openForm(d.id); break;
+    case 'close': closeSheet(); break;
+    case 'step': {
+      const inp = document.getElementById(d.target);
+      const min = inp.min === '' ? 0 : +inp.min, max = inp.max === '' ? 99999 : +inp.max;
+      inp.value = clampInt((parseInt(inp.value, 10) || 0) + (+d.d), min, max); break;
+    }
+    case 'adj': adjust(d.id, +d.d); break;
+    case 'takeout': openTake(d.id); break;
+    case 'return': openReturn(d.id); break;
+    case 'do-take': doTake(d.id, d.mode); break;
+    case 'do-return': doReturn(d.id, d.mode); break;
+    case 'save-another': submitForm(null, true); break;
+    case 'delete-item': deleteItem(d.id); break;
+    case 'pick-comp': $('#f-comp').value = d.v; break;
+    case 'clear-search': S.q = ''; $('#q').value = ''; el.hidden = true; renderResults(); $('#q').focus(); break;
+    case 'status': S.status = d.v; document.querySelectorAll('[data-action=status]').forEach(b => b.classList.toggle('on', b === el)); renderResults(); break;
+    case 'open-zone': S.view = 'zone'; S.zone = d.zone; S.zoneTab = 'contents'; S.histLimit = 100; render(); window.scrollTo(0, 0); break;
+    case 'zonetab': S.zoneTab = d.v; S.histLimit = 100; render(); break;
+    case 'acttab': S.actTab = d.v; S.histLimit = 100; render(); break;
+    case 'more': S.histLimit += 100; render(); break;
+    case 'theme': S.settings.theme = d.v; applyTheme(); saveMeta(); render(); break;
+    case 'export': exportJSON(); break;
+    case 'export-csv': exportCSV(); break;
+    case 'import': $('#importFile').click(); break;
+    case 'do-import': doImport(d.mode); break;
+    case 'manage': openManage(d.kind); break;
+    case 'm-add': case 'm-up': case 'm-down': case 'm-ren': case 'm-del': mAction(a, d.kind, +d.i); break;
+    case 'clear-log': clearLog(); break;
+    case 'erase': eraseAll(); break;
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'itemForm'){ e.preventDefault(); submitForm(e.target.dataset.id || null, false); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && e.target.id === 'm-new'){ e.preventDefault(); mAction('m-add', $('[data-action=m-add]').dataset.kind, 0); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'f-zone' || t.id === 'f-cat'){
+    if (t.value === '__new'){
+      const isZ = t.id === 'f-zone', list = isZ ? S.zones : S.categories;
+      const v = (prompt(isZ ? 'New zone name (e.g. Port Settee):' : 'New category name:') || '').trim();
+      if (v){
+        let name = list.find(x => x.toLowerCase() === v.toLowerCase());
+        if (!name){ list.push(v); name = v; await saveMeta(); }
+        t.innerHTML = isZ ? zoneOptions(name) : catOptions(name);
+        t.value = name;
+      } else t.value = t.dataset.prev || '';
+    }
+    t.dataset.prev = t.value;
+    if (t.id === 'f-zone') updateCompChips();
+  }
+  else if (t.id === 'importFile' && t.files && t.files[0]) handleImportFile(t.files[0]);
+  else if (t.id === 'fcat'){ S.cat = t.value; renderResults(); }
+  else if (t.id === 'fzone'){ S.fzone = t.value; renderResults(); }
+  else if (t.id === 'actZone'){ S.actZone = t.value; S.histLimit = 100; render(); }
+});
+
+/* ---------- start ---------- */
+(async () => {
+  try { await load(); }
+  catch (err){
+    $('#main').innerHTML = `<div class="card"><b>Could not open the on-device database.</b><p>${esc(err.message)}</p><p>If Safari is in Private Browsing mode, switch to a normal tab or open the app from your Home Screen.</p></div>`;
+    return;
+  }
+  applyTheme();
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
